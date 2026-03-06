@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crawler SaaS - 管理后台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; }
+        
+        /* Header */
+        header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; }
+        header h1 { font-size: 24px; }
+        header .user { float: right; margin-top: -30px; }
+        header .user span { margin-right: 15px; }
+        header .user button { background: rgba(255,255,255,0.2); border: none; color: white; padding: 8px 15px; border-radius: 5px; cursor: pointer; }
+        
+        /* Container */
+        .container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
+        
+        /* Tabs */
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab { padding: 12px 24px; background: white; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; }
+        .tab.active { background: #667eea; color: white; }
+        
+        /* Card */
+        .card { background: white; border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .card h2 { margin-bottom: 20px; font-size: 18px; }
+        
+        /* Form */
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 500; color: #333; }
+        .form-group input, .form-group select, .form-group textarea { 
+            width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; 
+        }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: #667eea; }
+        
+        .row { display: flex; gap: 15px; }
+        .col { flex: 1; }
+        
+        button.btn { padding: 12px 24px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; }
+        button.btn:hover { background: #5568d3; }
+        button.btn-secondary { background: #e0e0e0; color: #333; }
+        
+        /* Table */
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f8f9fa; font-weight: 600; color: #333; }
+        
+        /* Status badges */
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; }
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-warning { background: #fff3cd; color: #856404; }
+        .badge-error { background: #f8d7da; color: #721c24; }
+        
+        /* Actions */
+        .actions { display: flex; gap: 8px; }
+        .actions button { padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; }
+        .actions .run { background: #28a745; color: white; }
+        .actions .delete { background: #dc3545; color: white; }
+        
+        /* Message */
+        .message { padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+        .message.success { background: #d4edda; color: #155724; }
+        .message.error { background: #f8d7da; color: #721c24; }
+        
+        /* Hidden */
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage">
+        <div style="display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <div style="background: white; padding: 40px; border-radius: 20px; width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);">
+                <h1 style="text-align: center; margin-bottom: 30px;">🕷️ Crawler SaaS</h1>
+                <div id="loginMsg"></div>
+                <form id="loginForm">
+                    <input type="email" id="email" placeholder="邮箱" value="test@test.com" required style="width:100%;padding:14px;margin-bottom:15px;border:2px solid #e0e0e0;border-radius:10px;">
+                    <input type="password" id="password" placeholder="密码" value="test123456" required style="width:100%;padding:14px;margin-bottom:15px;border:2px solid #e0e0e0;border-radius:10px;">
+                    <button type="submit" style="width:100%;padding:14px;background:#667eea;color:white;border:none;border-radius:10px;cursor:pointer;font-size:16px;">登录</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="appPage" class="hidden">
+        <header>
+            <h1>🕷️ Crawler SaaS 管理后台</h1>
+            <div class="user">
+                <span id="userEmail">test@test.com</span>
+                <button onclick="logout()">退出</button>
+            </div>
+        </header>
+        
+        <div class="container">
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('projects')">项目</button>
+                <button class="tab" onclick="showTab('crawlers')">爬虫</button>
+                <button class="tab" onclick="showTab('tasks')">任务</button>
+            </div>
+            
+            <!-- Projects Tab -->
+            <div id="projectsTab">
+                <div class="card">
+                    <h2>创建项目</h2>
+                    <form id="projectForm">
+                        <div class="row">
+                            <div class="col form-group">
+                                <label>项目名称 *</label>
+                                <input type="text" id="projectName" placeholder="My Project" required>
+                            </div>
+                            <div class="col form-group">
+                                <label>描述</label>
+                                <input type="text" id="projectDesc" placeholder="项目描述">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn">创建项目</button>
+                    </form>
+                </div>
+                
+                <div class="card">
+                    <h2>项目列表</h2>
+                    <table id="projectsTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>名称</th>
+                                <th>描述</th>
+                                <th>爬虫数</th>
+                                <th>状态</th>
+                                <th>创建时间</th>
+                            </tr>
+                        </thead>
+                        <tbody id="projectsList"></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Crawlers Tab -->
+            <div id="crawlersTab" class="hidden">
+                <div class="card">
+                    <h2>创建爬虫</h2>
+                    <form id="crawlerForm">
+                        <div class="row">
+                            <div class="col form-group">
+                                <label>爬虫名称 *</label>
+                                <input type="text" id="crawlerName" placeholder="Amazon Product Scraper" required>
+                            </div>
+                            <div class="col form-group">
+                                <label>所属项目 *</label>
+                                <select id="crawlerProject" required></select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col form-group">
+                                <label>爬虫类型</label>
+                                <select id="crawlerType">
+                                    <option value="generic">通用</option>
+                                    <option value="ecommerce">电商</option>
+                                    <option value="news">新闻</option>
+                                    <option value="social">社交媒体</option>
+                                </select>
+                            </div>
+                            <div class="col form-group">
+                                <label>目标URL *</label>
+                                <input type="url" id="crawlerUrl" placeholder="https://example.com" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>选择器 (JSON格式)</label>
+                            <textarea id="crawlerSelectors" rows="4" placeholder='[{"field_name":"title","selector":".title","attribute":"text"}]'></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col form-group">
+                                <label>最大页数</label>
+                                <input type="number" id="crawlerMaxPages" value="10" min="1" max="100">
+                            </div>
+                            <div class="col form-group">
+                                <label>每秒请求数</label>
+                                <input type="number" id="crawlerRPS" value="1" min="0.1" max="10" step="0.1">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn">创建爬虫</button>
+                    </form>
+                </div>
+                
+                <div class="card">
+                    <h2>爬虫列表</h2>
+                    <table id="crawlersTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>名称</th>
+                                <th>类型</th>
+                                <th>目标URL</th>
+                                <th>状态</th>
+                                <th>运行次数</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="crawlersList"></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Tasks Tab -->
+            <div id="tasksTab" class="hidden">
+                <div class="card">
+                    <h2>任务列表</h2>
+                    <table id="tasksTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>爬虫ID</th>
+                                <th>类型</th>
+                                <th>状态</th>
+                                <th>抓取数</th>
+                                <th>创建时间</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tasksList"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://192.168.100.90:8000/api';
+        let token = localStorage.getItem('access_token');
+        
+        // Check login
+        if (!token) {
+            window.location.href = 'login.html';
+        }
+        
+        // Check login
+        if (token) {
+            showApp();
+        }
+        
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            const formData = new FormData();
+            formData.append('username', email);
+            formData.append('password', password);
+            
+            try {
+                const res = await fetch(`${API_URL}/auth/login`, { method: 'POST', body: formData });
+                const data = await res.json();
+                
+                if (res.ok) {
+                    localStorage.setItem('access_token', data.access_token);
+                    localStorage.setItem('refresh_token', data.refresh_token);
+                    token = data.access_token;
+                    showApp();
+                } else {
+                    document.getElementById('loginMsg').innerHTML = `<p style="color:red;text-align:center;margin-bottom:15px;">${data.detail || '登录失败'}</p>`;
+                }
+            } catch (err) {
+                document.getElementById('loginMsg').innerHTML = `<p style="color:red;text-align:center;margin-bottom:15px;">网络错误</p>`;
+            }
+        });
+        
+        function showApp() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('appPage').classList.remove('hidden');
+            loadProjects();
+        }
+        
+        function logout() {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('refresh_token');
+            location.reload();
+        }
+        
+        // Tabs
+        function showTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.getElementById('projectsTab').classList.add('hidden');
+            document.getElementById('crawlersTab').classList.add('hidden');
+            document.getElementById('tasksTab').classList.add('hidden');
+            document.getElementById(tab + 'Tab').classList.remove('hidden');
+            
+            if (tab === 'projects') loadProjects();
+            if (tab === 'crawlers') loadCrawlers();
+            if (tab === 'tasks') loadTasks();
+        }
+        
+        // API Helpers
+        async function apiCall(url, options = {}) {
+            options.headers = { ...options.headers, 'Authorization': `Bearer ${token}` };
+            const res = await fetch(url, options);
+            return { res, data: await res.json() };
+        }
+        
+        // Projects
+        document.getElementById('projectForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('projectName').value;
+            const description = document.getElementById('projectDesc').value;
+            
+            const { res, data } = await apiCall(`${API_URL}/projects`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, description })
+            });
+            
+            if (res.ok) {
+                alert('项目创建成功!');
+                document.getElementById('projectForm').reset();
+                loadProjects();
+            } else {
+                alert('错误: ' + (data.detail || '创建失败'));
+            }
+        });
+        
+        async function loadProjects() {
+            const { res, data } = await apiCall(`${API_URL}/projects`);
+            if (!res.ok) return;
+            
+            const tbody = document.getElementById('projectsList');
+            tbody.innerHTML = data.items.map(p => `
+                <tr>
+                    <td>${p.id}</td>
+                    <td>${p.name}</td>
+                    <td>${p.description || '-'}</td>
+                    <td>${p.crawler_count}</td>
+                    <td><span class="badge ${p.is_active ? 'badge-success' : 'badge-warning'}">${p.is_active ? '活跃' : '禁用'}</span></td>
+                    <td>${new Date(p.created_at).toLocaleDateString()}</td>
+                </tr>
+            `).join('');
+            
+            // Load projects for select
+            const select = document.getElementById('crawlerProject');
+            select.innerHTML = data.items.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+        }
+        
+        // Crawlers
+        document.getElementById('crawlerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            let selectors = [];
+            try {
+                selectors = JSON.parse(document.getElementById('crawlerSelectors').value || '[]');
+            } catch {
+                selectors = [];
+            }
+            
+            const payload = {
+                name: document.getElementById('crawlerName').value,
+                project_id: parseInt(document.getElementById('crawlerProject').value),
+                crawler_type: document.getElementById('crawlerType').value,
+                start_url: document.getElementById('crawlerUrl').value,
+                selectors: selectors,
+                max_pages: parseInt(document.getElementById('crawlerMaxPages').value),
+                requests_per_second: parseFloat(document.getElementById('crawlerRPS').value)
+            };
+            
+            const { res, data } = await apiCall(`${API_URL}/crawlers`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            
+            if (res.ok) {
+                alert('爬虫创建成功!');
+                document.getElementById('crawlerForm').reset();
+                loadCrawlers();
+            } else {
+                alert('错误: ' + (data.detail || '创建失败'));
+            }
+        });
+        
+        async function loadCrawlers() {
+            const { res, data } = await apiCall(`${API_URL}/crawlers`);
+            if (!res.ok) return;
+            
+            const tbody = document.getElementById('crawlersList');
+            tbody.innerHTML = data.items.map(c => `
+                <tr>
+                    <td>${c.id}</td>
+                    <td>${c.name}</td>
+                    <td>${c.crawler_type}</td>
+                    <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;">${c.start_url}</td>
+                    <td><span class="badge ${c.is_active ? 'badge-success' : 'badge-warning'}">${c.is_active ? '活跃' : '禁用'}</span></td>
+                    <td>${c.total_runs}</td>
+                    <td class="actions">
+                        <button class="run" onclick="runCrawler(${c.id})">运行</button>
+                        <button class="delete" onclick="deleteCrawler(${c.id})">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        async function runCrawler(id) {
+            if (!confirm('确定要运行这个爬虫吗?')) return;
+            
+            const { res, data } = await apiCall(`${API_URL}/crawlers/${id}/run`, { method: 'POST' });
+            if (res.ok) {
+                alert('任务已启动! Task ID: ' + data.task_id);
+                loadTasks();
+            } else {
+                alert('错误: ' + (data.detail || '启动失败'));
+            }
+        }
+        
+        async function deleteCrawler(id) {
+            if (!confirm('确定要删除这个爬虫吗?')) return;
+            
+            const { res } = await apiCall(`${API_URL}/crawlers/${id}`, { method: 'DELETE' });
+            if (res.ok) {
+                alert('删除成功');
+                loadCrawlers();
+            } else {
+                alert('删除失败');
+            }
+        }
+        
+        // Tasks
+        async function loadTasks() {
+            const { res, data } = await apiCall(`${API_URL}/tasks`);
+            if (!res.ok) return;
+            
+            const tbody = document.getElementById('tasksList');
+            tbody.innerHTML = data.items.map(t => `
+                <tr>
+                    <td>${t.id}</td>
+                    <td>${t.crawler_id}</td>
+                    <td>${t.task_type}</td>
+                    <td><span class="badge ${t.status === 'completed' ? 'badge-success' : t.status === 'failed' ? 'badge-error' : 'badge-warning'}">${t.status}</span></td>
+                    <td>${t.items_scraped || 0}</td>
+                    <td>${new Date(t.created_at).toLocaleString()}</td>
+                </tr>
+            `).join('');
+        }
+    </script>
+</body>
+</html>

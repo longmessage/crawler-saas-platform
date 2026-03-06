@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crawler SaaS - 企业级爬虫平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+            min-height: 60vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        
+        .hero p {
+            font-size: 20px;
+            opacity: 0.9;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+        
+        .hero .logo {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        
+        .hero .buttons {
+            margin-top: 40px;
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn-primary {
+            background: white;
+            color: #667eea;
+            border: none;
+        }
+        
+        .btn-secondary {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid white;
+        }
+        
+        /* Features */
+        .features {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 20px;
+        }
+        
+        .features h2 {
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 40px;
+            color: #333;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+        
+        .feature-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.2s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .feature-card .icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+        
+        .feature-card h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .feature-card p {
+            color: #666;
+            line-height: 1.5;
+        }
+        
+        /* Pricing */
+        .pricing {
+            background: #f8f9fa;
+            padding: 60px 20px;
+        }
+        
+        .pricing-inner {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .pricing h2 {
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 40px;
+            color: #333;
+        }
+        
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+        
+        .price-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .price-card.popular {
+            border: 3px solid #667eea;
+            transform: scale(1.05);
+        }
+        
+        .price-card h3 {
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .price-card .price {
+            font-size: 36px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .price-card .price span {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .price-card ul {
+            list-style: none;
+            text-align: left;
+            margin: 20px 0;
+        }
+        
+        .price-card li {
+            padding: 8px 0;
+            color: #555;
+        }
+        
+        .price-card li::before {
+            content: "✓ ";
+            color: green;
+            margin-right: 8px;
+        }
+        
+        /* Footer */
+        footer {
+            background: #333;
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+        
+        footer p {
+            opacity: 0.7;
+        }
+        
+        /* Status Bar */
+        .status-bar {
+            background: #f0f0f0;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            font-size: 14px;
+        }
+        
+        .status-bar .item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .status-bar .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #27ae60;
+        }
+        
+        /* Login Required Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+        }
+        
+        .modal-content h3 {
+            margin-bottom: 20px;
+        }
+        
+        .modal-content input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+        }
+        
+        .modal-content button {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <!-- Status Bar -->
+    <div class="status-bar">
+        <div class="item">
+            <span class="dot"></span>
+            <span>后端服务: 运行中</span>
+        </div>
+        <div class="item">
+            <span class="dot"></span>
+            <span>API: 正常</span>
+        </div>
+    </div>
+    
+    <!-- Hero -->
+    <div class="hero">
+        <div class="logo">🕷️</div>
+        <h1>Crawler SaaS</h1>
+        <p>企业级爬虫平台 | 多租户架构 | 商业化支持<br>AI 自动生成爬虫 | 代理池 | 完整数据管道</p>
+        <div class="buttons">
+            <a href="dashboard.html" class="btn btn-primary">进入控制台</a>
+            <a href="login.html" class="btn btn-secondary">登录</a>
+        </div>
+    </div>
+    
+    <!-- Features -->
+    <div class="features">
+        <h2>核心功能</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="icon">🤖</div>
+                <h3>AI 智能爬虫</h3>
+                <p>输入 URL 和描述，AI 自动分析页面结构，生成精准选择器</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">⚡</div>
+                <h3>高性能调度</h3>
+                <p>基于 Celery 的分布式任务队列，支持百万级 URL 并发</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">🌐</div>
+                <h3>代理池</h3>
+                <p>支持 SmartProxy、Luminati 等主流代理，自动轮换防封禁</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">💾</div>
+                <h3>数据存储</h3>
+                <p>支持 MinIO/S3 存储，Elasticsearch 全文搜索</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">💰</div>
+                <h3>商业化计费</h3>
+                <p>Stripe 集成，多层级订阅，按量计费</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">🔌</div>
+                <h3>API 服务</h3>
+                <p>提供 RESTful API，支持客户二次开发</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pricing -->
+    <div class="pricing">
+        <div class="pricing-inner">
+            <h2>定价方案</h2>
+            <div class="pricing-grid">
+                <div class="price-card">
+                    <h3>Free</h3>
+                    <div class="price">¥0<span>/月</span></div>
+                    <ul>
+                        <li>3 个爬虫</li>
+                        <li>100 条/天</li>
+                        <li>100 MB 存储</li>
+                    </ul>
+                </div>
+                <div class="price-card">
+                    <h3>Basic</h3>
+                    <div class="price">¥29<span>/月</span></div>
+                    <ul>
+                        <li>10 个爬虫</li>
+                        <li>1000 条/天</li>
+                        <li>1 GB 存储</li>
+                        <li>AI 生成</li>
+                    </ul>
+                </div>
+                <div class="price-card popular">
+                    <h3>Pro</h3>
+                    <div class="price">¥99<span>/月</span></div>
+                    <ul>
+                        <li>50 个爬虫</li>
+                        <li>10000 条/天</li>
+                        <li>10 GB 存储</li>
+                        <li>代理池</li>
+                        <li>API 访问</li>
+                    </ul>
+                </div>
+                <div class="price-card">
+                    <h3>Enterprise</h3>
+                    <div class="price">¥499<span>/月</span></div>
+                    <ul>
+                        <li>无限爬虫</li>
+                        <li>无限任务</li>
+                        <li>100 GB 存储</li>
+                        <li>专属客服</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer>
+        <p>🕷️ Crawler SaaS Platform v1.0.0</p>
+        <p style="margin-top:10px;opacity:0.5;">Powered by FastAPI + React + PostgreSQL</p>
+    </footer>
+    
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <h3>🔐 登录</h3>
+            <div id="loginMsg" style="color:red;margin-bottom:10px;"></div>
+            <input type="email" id="loginEmail" placeholder="邮箱" value="test@test.com">
+            <input type="password" id="loginPassword" placeholder="密码" value="test123456">
+            <button onclick="doLogin()">登录</button>
+        </div>
+    </div>
+    
+    <script>
+        // Check if already logged in
+        const token = localStorage.getItem('access_token');
+        if (!token) {
+            // Show login modal after 3 seconds
+            setTimeout(() => {
+                document.getElementById('loginModal').classList.add('show');
+            }, 3000);
+        }
+        
+        async function doLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const formData = new FormData();
+            formData.append('username', email);
+            formData.append('password', password);
+            
+            try {
+                const res = await fetch('http://192.168.100.90:8000/api/auth/login', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await res.json();
+                
+                if (res.ok) {
+                    localStorage.setItem('access_token', data.access_token);
+                    localStorage.setItem('refresh_token', data.refresh_token);
+                    window.location.href = 'dashboard.html';
+                } else {
+                    document.getElementById('loginMsg').textContent = '登录失败: ' + (data.detail || '请检查账号密码');
+                }
+            } catch (err) {
+                document.getElementById('loginMsg').textContent = '网络错误';
+            }
+        }
+    </script>
+</body>
+</html>
